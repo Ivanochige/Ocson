@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f3d3e">
+  <title>Ocson</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./assets/icons/icon-192.png">
+  <link rel="stylesheet" href="./css/themes.css">
+  <link rel="stylesheet" href="./css/main.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body data-settings-view="roles">
+  <div id="app-shell"></div>
+  <main id="main-content" class="page-content">
+    <div class="page-header">
+      <div><h1>Users &amp; Roles</h1><p class="muted">Server-enforced role-based access control. Default roles are immutable; custom roles can be configured without redeployment.</p></div>
+      <div class="page-header__actions"><button type="button" class="btn btn--ghost btn--sm" id="rl-refresh">Refresh</button></div>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Users and roles sections" id="st-tabs">
+      <button type="button" class="tab tab--active" role="tab" aria-selected="true" data-st-tab="users" data-permission="manage_users">Staff users</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-st-tab="roles" data-permission="manage_users">Roles &amp; permissions</button>
+    </div>
+
+    <section id="st-panel-users" class="st-panel">
+      <div class="card card--pad">
+        <div class="section-heading"><h2>Staff accounts</h2><span class="muted">Roles and active flags are mirrored to Firebase Auth custom claims.</span></div>
+        <div id="rl-users"></div>
+      </div>
+    </section>
+
+    <section id="st-panel-roles" class="st-panel" hidden>
+      <div class="card card--pad">
+        <div class="section-heading"><h2>Roles</h2><button type="button" class="btn btn--primary btn--sm" id="rl-new-role" data-permission="manage_users">New custom role</button></div>
+        <div id="rl-roles"></div>
+      </div>
+    </section>
+  </main>
+
+  <script defer src="./js/vendor/firebase-app-compat.js"></script>
+  <script defer src="./js/vendor/firebase-auth-compat.js"></script>
+  <script defer src="./js/vendor/firebase-firestore-compat.js"></script>
+  <script defer src="./js/vendor/firebase-storage-compat.js"></script>
+  <script defer src="./js/vendor/firebase-functions-compat.js"></script>
+  <script defer src="./js/vendor/lucide.min.js"></script>
+  <script defer src="./js/firebase-config.js"></script>
+  <script defer src="./js/firebase-init.js"></script>
+  <script defer src="./js/utils.js"></script>
+  <script defer src="./js/permissions.js"></script>
+  <script defer src="./js/api.js"></script>
+  <script defer src="./js/branding.js"></script>
+  <script defer src="./js/auth.js"></script>
+  <script defer src="./js/notifications.js"></script>
+  <script defer src="./js/settings.js"></script>
+  <script defer src="./js/app.js"></script>
+  <script>
+    window.addEventListener("DOMContentLoaded", () => window.OcsonApp.boot(() => window.OcsonSettings.init()));
+  </script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f3d3e">
+  <title>Ocson</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./assets/icons/icon-192.png">
+  <link rel="stylesheet" href="./css/themes.css">
+  <link rel="stylesheet" href="./css/main.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body data-settings-view="settings">
+  <div id="app-shell"></div>
+  <main id="main-content" class="page-content">
+    <div class="page-header">
+      <div><h1>System Settings</h1><p class="muted">Dynamic organisation branding, general configuration, branches, numbering overview and audit trail. Fixed locale: UGX · Africa/Kampala · DD/MM/YYYY.</p></div>
+      <div class="page-header__actions"><button type="button" class="btn btn--ghost btn--sm" id="st-refresh">Refresh</button></div>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="System settings sections" id="st-tabs">
+      <button type="button" class="tab tab--active" role="tab" aria-selected="true" data-st-tab="branding" data-permission="change_settings">Branding &amp; logo</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-st-tab="general" data-permission="change_settings">General</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-st-tab="branches" data-permission="view_records">Branches</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-st-tab="numbering" data-permission="view_records">Numbering</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-st-tab="audit" data-permission="view_audit_logs">Audit trail</button>
+    </div>
+
+    <section id="st-panel-branding" class="st-panel">
+      <div class="profile-grid">
+        <article class="card card--pad">
+          <h2>Organisation identity</h2>
+          <p class="muted">The official application name is <strong>Ocson</strong>. Organisation display name and colours update dynamically without redeployment. Until an official logo is uploaded via the secure upload flow, the OCSON text identity is displayed.</p>
+          <form id="brand-form">
+            <div class="form-group"><label for="br-display">Organisation display name *</label><input id="br-display" required maxlength="80" placeholder="OCSON"></div>
+            <div class="form-group"><label for="br-tagline">Tagline</label><input id="br-tagline" maxlength="160"></div>
+            <div class="form-grid">
+              <div class="form-group"><label for="br-primary">Primary colour</label><input id="br-primary" type="color" value="#0f3d3e"></div>
+              <div class="form-group"><label for="br-secondary">Secondary colour</label><input id="br-secondary" type="color" value="#1f7a5c"></div>
+              <div class="form-group"><label for="br-accent">Accent colour</label><input id="br-accent" type="color" value="#d4a24c"></div>
+            </div>
+            <div class="filter-actions"><button type="submit" class="btn btn--primary" data-permission="change_settings">Save branding</button></div>
+          </form>
+        </article>
+        <article class="card card--pad">
+          <h2>Official logo upload</h2>
+          <p class="muted">Uploaded through a server-issued ticket to the public <code>organisation-branding</code> Storage folder. JPG, PNG or WebP up to 3 MB.</p>
+          <div id="br-logo-preview" class="upload-preview"></div>
+          <div class="form-group"><label for="br-logo-file">Light theme logo</label><input id="br-logo-file" type="file" accept="image/jpeg,image/png,image/webp"></div>
+          <div class="form-group"><label for="br-dark-file">Dark theme logo (optional)</label><input id="br-dark-file" type="file" accept="image/jpeg,image/png,image/webp"></div>
+          <div class="filter-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="br-upload" data-permission="change_settings">Upload logo(s)</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="br-clear" data-permission="change_settings">Revert to OCSON text</button>
+          </div>
+          <div class="progress-bar" id="br-progress" data-upload-progress hidden>
+            <div class="progress-bar__fill"></div><span class="progress-bar__label"></span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="st-panel-general" class="st-panel" hidden>
+      <div class="card card--pad">
+        <h2>General configuration</h2>
+        <dl class="detail-list" id="st-fixed"></dl>
+        <form id="general-form" style="margin-top:1rem">
+          <div class="form-grid">
+            <div class="form-group"><label for="gn-branch">Default branch ID</label><input id="gn-branch" maxlength="100"></div>
+            <div class="form-group"><label for="gn-theme">Default theme</label><select id="gn-theme">
+              <option value="light">Light</option><option value="dark">Dark</option><option value="system">Follow device</option>
+            </select></div>
+            <div class="form-group"><label for="gn-timeout">Session timeout (minutes)</label><input id="gn-timeout" type="number" min="30" max="480"></div>
+            <div class="form-group"><label for="gn-support-email">Support email</label><input id="gn-support-email" type="email" maxlength="254"></div>
+          </div>
+          <div class="filter-actions"><button type="submit" class="btn btn--primary" data-permission="change_settings">Save general settings</button></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="st-panel-branches" class="st-panel" hidden>
+      <div class="card card--pad">
+        <div class="section-heading"><h2>Branches</h2><button type="button" class="btn btn--primary btn--sm" id="br-new-branch" data-permission="manage_branches">New branch</button></div>
+        <div id="st-branches"></div>
+      </div>
+    </section>
+
+    <section id="st-panel-numbering" class="st-panel" hidden>
+      <div class="card card--pad">
+        <h2>Numbering series</h2>
+        <p class="muted">Sequential references are allocated atomically in Firestore transactions partitioned by year. Prefixes and widths are enforced server-side; this view is read-only for reconciliation.</p>
+        <div id="st-numbering"></div>
+      </div>
+    </section>
+
+    <section id="st-panel-audit" class="st-panel" hidden>
+      <div class="card card--pad">
+        <h2>Audit trail</h2>
+        <form id="audit-filters" class="filter-bar">
+          <div class="filter-field"><label for="au-from">From</label><input id="au-from" type="date"></div>
+          <div class="filter-field"><label for="au-to">To</label><input id="au-to" type="date"></div>
+          <div class="filter-field"><label for="au-module">Module</label><input id="au-module" maxlength="80" placeholder="e.g. loans"></div>
+          <div class="filter-field"><label for="au-severity">Severity</label><select id="au-severity">
+            <option value="">All</option><option value="info">Info</option><option value="warning">Warning</option><option value="critical">Critical</option>
+          </select></div>
+          <div class="filter-actions"><button type="submit" class="btn btn--primary btn--sm">Load audit log</button></div>
+        </form>
+        <div id="st-audit" style="margin-top:1rem"></div>
+      </div>
+    </section>
+  </main>
+
+  <script defer src="./js/vendor/firebase-app-compat.js"></script>
+  <script defer src="./js/vendor/firebase-auth-compat.js"></script>
+  <script defer src="./js/vendor/firebase-firestore-compat.js"></script>
+  <script defer src="./js/vendor/firebase-storage-compat.js"></script>
+  <script defer src="./js/vendor/firebase-functions-compat.js"></script>
+  <script defer src="./js/vendor/lucide.min.js"></script>
+  <script defer src="./js/firebase-config.js"></script>
+  <script defer src="./js/firebase-init.js"></script>
+  <script defer src="./js/utils.js"></script>
+  <script defer src="./js/permissions.js"></script>
+  <script defer src="./js/api.js"></script>
+  <script defer src="./js/branding.js"></script>
+  <script defer src="./js/auth.js"></script>
+  <script defer src="./js/notifications.js"></script>
+  <script defer src="./js/uploads.js"></script>
+  <script defer src="./js/settings.js"></script>
+  <script defer src="./js/app.js"></script>
+  <script>
+    window.addEventListener("DOMContentLoaded", () => window.OcsonApp.boot(() => window.OcsonSettings.init()));
+  </script>
+</body>
+</html>

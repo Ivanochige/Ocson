@@ -1,0 +1,87 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function signedIn() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    function userData() {
+      return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isActiveSuperAdmin() {
+      return signedIn()
+        && firestore.exists(/databases/(default)/documents/users/$(request.auth.uid))
+        && userData().active != false
+        && userData().role == 'super_admin';
+    }
+
+    function activeUser() {
+      return signedIn()
+        && firestore.exists(/databases/(default)/documents/users/$(request.auth.uid))
+        && userData().active != false;
+    }
+
+    function rolePermissions() {
+      return activeUser()
+        && firestore.exists(/databases/(default)/documents/roles/$(userData().role))
+        ? firestore.get(/databases/(default)/documents/roles/$(userData().role)).data.permissions
+        : [];
+    }
+
+    // Mirrors Firestore rules: default roles, custom role documents and explicit
+    // customPermissions on the user record, always gated on an active account.
+    function hasPermission(permission) {
+      return activeUser() && (
+        userData().role == 'super_admin' ||
+        permission in rolePermissions() ||
+        (userData().customPermissions == true
+          && 'permissions' in userData()
+          && permission in userData().permissions)
+      );
+    }
+
+    function hasDocumentAccess() {
+      return hasPermission('access_confidential_documents');
+    }
+
+    // Official organisation logo is public-read so it appears on the login page.
+    // Writes happen only through server-issued upload tickets validated below
+    // (exact path, owner, type, size, expiry) followed by server-side completeUpload.
+    match /organisation-branding/{allPaths=**} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    function ticketData(id) {
+      return firestore.get(/databases/(default)/documents/upload_tickets/$(id)).data;
+    }
+
+    function validTicketWrite(folder, ticketId, fileName) {
+      return signedIn()
+        && firestore.exists(/databases/(default)/documents/upload_tickets/$(ticketId))
+        && ticketData(ticketId).uploadedBy == request.auth.uid
+        && ticketData(ticketId).status == 'pending'
+        && ticketData(ticketId).expiresAt > request.time
+        && ticketData(ticketId).folder == folder
+        && ticketData(ticketId).fileName == fileName
+        && request.resource.size <= ticketData(ticketId).maxBytes
+        && request.resource.contentType in ticketData(ticketId).allowedTypes;
+    }
+
+    // All confidential files require permission-checked access.
+    // Direct client writes are allowed ONLY against a server-issued upload ticket
+    // that records the exact path, owner, size limit, allowed type and expiry.
+    // The client must then call completeUpload to persist Firestore metadata + audit log.
+    match /{folder}/{ticketId}/{fileName} {
+      allow read: if hasDocumentAccess() || folder == 'organisation-branding';
+      allow write: if validTicketWrite(folder, ticketId, fileName);
+    }
+
+    match /{allPaths=**} {
+      allow read: if hasDocumentAccess();
+      allow write: if false;
+    }
+  }
+}
