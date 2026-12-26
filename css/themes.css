@@ -1,0 +1,43 @@
+/* Ocson — themes and dynamic brand variables */
+:root {
+  --brand-primary: #0f3d3e;
+  --brand-secondary: #1f7a5c;
+  --brand-accent: #d4a24c;
+  --surface: #ffffff;
+  --surface-alt: #f4f7f6;
+  --surface-muted: #e9efed;
+  --text: #142422;
+  --text-muted: #5c706c;
+  --border: #d7e2df;
+  --danger: #c62828;
+  --danger-bg: #fdecec;
+  --warning: #a16207;
+  --warning-bg: #fef6e4;
+  --success: #166534;
+  --success-bg: #e8f6ee;
+  --info: #1d4ed8;
+  --info-bg: #eaf1ff;
+  --shadow: 0 6px 22px rgba(15, 61, 62, 0.07);
+  --radius: 12px;
+  --sidebar-width: 248px;
+  --topbar-height: 64px;
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+:root[data-theme="dark"] {
+  --surface: #14211f;
+  --surface-alt: #0d1817;
+  --surface-muted: #1d2e2b;
+  --text: #eef4f2;
+  --text-muted: #9db1ac;
+  --border: #2b403c;
+  --danger: #f87171;
+  --danger-bg: #3b1d1d;
+  --warning: #fbbf24;
+  --warning-bg: #3b2e14;
+  --success: #4ade80;
+  --success-bg: #153223;
+  --info: #93c5fd;
+  --info-bg: #16263d;
+  --shadow: 0 6px 22px rgba(0, 0, 0, 0.28);
+}
