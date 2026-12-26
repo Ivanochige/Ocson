@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f3d3e">
+  <title>Ocson</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./assets/icons/icon-192.png">
+  <link rel="stylesheet" href="./css/themes.css">
+  <link rel="stylesheet" href="./css/main.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body>
+  <div id="app-shell"></div>
+  <main id="main-content" class="page-content">
+    <div class="page-header">
+      <div><h1>Loans</h1><p class="muted">Loan products, individual applications, assessment, approval, disbursement, schedules and posted repayments.</p></div>
+      <div class="page-header__actions">
+        <button type="button" class="btn btn--ghost" data-permission="change_settings" id="toggle-loan-products">Products</button>
+        <button type="button" class="btn btn--primary" data-permission="create_records" id="new-application">New application</button>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Loans sections">
+      <button type="button" class="tab tab--active" role="tab" aria-selected="true" data-tab="applications">Applications</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="loans">Disbursed loans</button>
+    </div>
+
+    <section class="card card--pad" id="loan-products-section" hidden>
+      <div class="section-heading"><h2>Loan products</h2>
+        <div class="filter-actions">
+          <button type="button" class="btn btn--primary btn--sm" id="add-loan-product" data-permission="change_settings">New product</button>
+          <button type="button" class="icon-btn" id="close-loan-products" aria-label="Close products"><i data-lucide="x" aria-hidden="true"></i></button>
+        </div>
+      </div>
+      <div id="loan-products-list"></div>
+    </section>
+
+    <section id="tab-applications" class="tab-panel">
+      <div class="card card--pad">
+        <form id="app-filters" class="filter-bar">
+          <div class="filter-field"><label for="app-status">Status</label><select id="app-status">
+            <option value="">All statuses</option>
+            <option value="submitted">Submitted</option><option value="under_review">Under review</option>
+            <option value="assessed">Assessed</option><option value="approved">Approved</option>
+            <option value="rejected">Rejected</option><option value="disbursed">Disbursed</option>
+          </select></div>
+          <div class="filter-field"><label for="app-customer">Customer ID</label><input id="app-customer" placeholder="CUS…"></div>
+          <div class="filter-actions"><button type="submit" class="btn btn--primary btn--sm">Filter</button></div>
+        </form>
+      </div>
+      <div class="card card--pad" style="margin-top:1rem">
+        <div class="section-heading"><h2>Loan applications</h2>
+          <div class="pager"><button type="button" class="btn btn--sm btn--ghost" id="app-prev" disabled>Previous</button><button type="button" class="btn btn--sm btn--ghost" id="app-next" disabled>Next</button></div>
+        </div>
+        <div id="applications-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-loans" class="tab-panel" hidden>
+      <div class="card card--pad">
+        <form id="loan-filters" class="filter-bar">
+          <div class="filter-field"><label for="ln-q">Search</label><input id="ln-q" type="search" placeholder="Loan no., customer ID or name"></div>
+          <div class="filter-field"><label for="ln-status">Status</label><select id="ln-status">
+            <option value="">All statuses</option><option value="active">Active</option><option value="closed">Closed</option>
+          </select></div>
+          <div class="filter-field"><label for="ln-product">Product</label><select id="ln-product"><option value="">All products</option></select></div>
+          <div class="filter-field"><label for="ln-arrears">Arrears</label><select id="ln-arrears"><option value="">Any</option><option value="yes">With arrears</option></select></div>
+          <div class="filter-actions"><button type="submit" class="btn btn--primary btn--sm">Search</button><button type="button" class="btn btn--ghost btn--sm" id="ln-clear">Clear</button></div>
+        </form>
+      </div>
+      <div class="card card--pad" style="margin-top:1rem">
+        <div class="section-heading"><h2>Disbursed loans</h2>
+          <div class="pager"><button type="button" class="btn btn--sm btn--ghost" id="ln-prev" disabled>Previous</button><button type="button" class="btn btn--sm btn--ghost" id="ln-next" disabled>Next</button></div>
+        </div>
+        <div id="loans-list"></div>
+      </div>
+    </section>
+
+    <section class="card card--pad" id="loan-detail" style="margin-top:1rem" hidden>
+      <div class="section-heading">
+        <h2 id="loan-detail-title">Loan detail</h2>
+        <div class="filter-actions">
+          <button type="button" class="btn btn--primary btn--sm" data-permission="receive_repayments" id="detail-repay">Record repayment</button>
+          <button type="button" class="btn btn--secondary btn--sm" id="detail-statement">Statement</button>
+          <button type="button" class="btn btn--ghost btn--sm" id="detail-agreement">Agreement</button>
+          <button type="button" class="icon-btn" id="close-loan-detail" aria-label="Close loan detail"><i data-lucide="x" aria-hidden="true"></i></button>
+        </div>
+      </div>
+      <div id="loan-detail-summary" class="profile-grid"></div>
+      <div id="loan-detail-notices"></div>
+      <div class="tabs tabs--compact" role="tablist" aria-label="Loan detail sections">
+        <button type="button" class="tab tab--active" role="tab" data-detail-tab="schedule">Repayment schedule</button>
+        <button type="button" class="tab" role="tab" data-detail-tab="repayments">Posted repayments</button>
+        <button type="button" class="tab" role="tab" data-detail-tab="security">Guarantors &amp; collateral</button>
+      </div>
+      <div data-detail-panel="schedule" id="detail-schedule"></div>
+      <div data-detail-panel="repayments" id="detail-repayments" hidden></div>
+      <div data-detail-panel="security" id="detail-security" hidden>
+        <div class="section-heading"><h3>Guarantors</h3>
+          <button type="button" class="btn btn--sm btn--primary" data-permission="create_records" id="add-guarantor">Add guarantor</button></div>
+        <div id="guarantors-list"></div>
+        <div class="section-heading" style="margin-top:1.5rem"><h3>Collateral</h3>
+          <button type="button" class="btn btn--sm btn--primary" data-permission="create_records" id="add-collateral">Add collateral</button></div>
+        <div id="collateral-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <section class="print-sheet" id="loan-print" hidden></section>
+
+  <script defer src="./js/vendor/firebase-app-compat.js"></script>
+  <script defer src="./js/vendor/firebase-auth-compat.js"></script>
+  <script defer src="./js/vendor/firebase-firestore-compat.js"></script>
+  <script defer src="./js/vendor/firebase-storage-compat.js"></script>
+  <script defer src="./js/vendor/firebase-functions-compat.js"></script>
+  <script defer src="./js/vendor/lucide.min.js"></script>
+  <script defer src="./js/firebase-config.js"></script>
+  <script defer src="./js/firebase-init.js"></script>
+  <script defer src="./js/utils.js"></script>
+  <script defer src="./js/permissions.js"></script>
+  <script defer src="./js/api.js"></script>
+  <script defer src="./js/branding.js"></script>
+  <script defer src="./js/auth.js"></script>
+  <script defer src="./js/notifications.js"></script>
+  <script defer src="./js/validation.js"></script>
+  <script defer src="./js/loans.js"></script>
+  <script defer src="./js/app.js"></script>
+  <script>
+    window.addEventListener("DOMContentLoaded", () => window.OcsonApp.boot(() => window.OcsonLoans.init()));
+  </script>
+</body>
+</html>

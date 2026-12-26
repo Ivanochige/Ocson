@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f3d3e">
+  <title>Ocson</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./assets/icons/icon-192.png">
+  <link rel="stylesheet" href="./css/themes.css">
+  <link rel="stylesheet" href="./css/main.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body>
+  <div id="app-shell"></div>
+  <main id="main-content" class="page-content">
+    <div class="page-header">
+      <div><h1>Staff profile &amp; documents</h1><p class="muted">Manage your own photograph and confidential identification documents.</p></div>
+    </div>
+
+    <div class="profile-grid">
+      <article class="card card--pad">
+        <h2>Profile photograph</h2>
+        <div id="staff-photo-current" class="upload-preview"></div>
+        <form id="staff-photo-form" class="upload-form">
+          <div class="upload-controls">
+            <label for="staff-photo">Choose image</label>
+            <input id="staff-photo" type="file" accept="image/jpeg,image/png,image/webp">
+            <label for="staff-camera">Take photo</label>
+            <input id="staff-camera" type="file" accept="image/*" capture="environment">
+          </div>
+          <div class="upload-preview" id="staff-photo-preview"></div>
+          <div class="progress-bar" id="staff-photo-progress" data-upload-progress hidden>
+            <div class="progress-bar__fill"></div><span class="progress-bar__label"></span>
+          </div>
+          <p class="form-error" id="staff-photo-error" role="alert" hidden></p>
+          <button type="submit" class="btn btn--primary btn--sm" id="staff-photo-submit">Upload photograph</button>
+        </form>
+      </article>
+
+      <article class="card card--pad">
+        <h2>Upload staff identification</h2>
+        <form id="staff-doc-form" class="upload-form">
+          <div class="form-group"><label for="staff-doc-category">Document category *</label>
+            <select id="staff-doc-category" required>
+              <option value="national_id">National ID</option>
+              <option value="staff_id">Staff ID</option>
+              <option value="employment_contract">Employment contract</option>
+              <option value="qualification">Qualification / certificate</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="form-group"><label for="staff-doc-expiry">Expiry date (if applicable)</label><input id="staff-doc-expiry" type="date"></div>
+          <div class="upload-controls">
+            <label for="staff-doc-file">Choose file (JPG, PNG, WebP, PDF)</label>
+            <input id="staff-doc-file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
+            <label for="staff-doc-camera">Take photo</label>
+            <input id="staff-doc-camera" type="file" accept="image/*" capture="environment">
+          </div>
+          <div class="upload-preview" id="staff-doc-preview"></div>
+          <div class="progress-bar" id="staff-doc-progress" data-upload-progress hidden>
+            <div class="progress-bar__fill"></div><span class="progress-bar__label"></span>
+          </div>
+          <p class="form-error" id="staff-doc-error" role="alert" hidden></p>
+          <button type="submit" class="btn btn--primary btn--sm" id="staff-doc-submit">Upload document</button>
+        </form>
+      </article>
+    </div>
+
+    <article class="card card--pad" style="margin-top:1rem">
+      <div class="section-heading"><h2>My documents</h2><button type="button" class="btn btn--ghost btn--sm" id="staff-refresh">Refresh</button></div>
+      <div id="staff-documents"></div>
+    </article>
+  </main>
+
+  <script defer src="./js/vendor/firebase-app-compat.js"></script>
+  <script defer src="./js/vendor/firebase-auth-compat.js"></script>
+  <script defer src="./js/vendor/firebase-firestore-compat.js"></script>
+  <script defer src="./js/vendor/firebase-storage-compat.js"></script>
+  <script defer src="./js/vendor/firebase-functions-compat.js"></script>
+  <script defer src="./js/vendor/lucide.min.js"></script>
+  <script defer src="./js/firebase-config.js"></script>
+  <script defer src="./js/firebase-init.js"></script>
+  <script defer src="./js/utils.js"></script>
+  <script defer src="./js/permissions.js"></script>
+  <script defer src="./js/api.js"></script>
+  <script defer src="./js/branding.js"></script>
+  <script defer src="./js/auth.js"></script>
+  <script defer src="./js/notifications.js"></script>
+  <script defer src="./js/validation.js"></script>
+  <script defer src="./js/uploads.js"></script>
+  <script defer src="./js/documents.js"></script>
+  <script defer src="./js/users.js"></script>
+  <script defer src="./js/app.js"></script>
+  <script>
+    window.addEventListener("DOMContentLoaded", () => window.OcsonApp.boot(() => window.OcsonStaff.init()));
+  </script>
+</body>
+</html>

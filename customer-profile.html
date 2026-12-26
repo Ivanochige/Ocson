@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f3d3e">
+  <title>Ocson</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./assets/icons/icon-192.png">
+  <link rel="stylesheet" href="./css/themes.css">
+  <link rel="stylesheet" href="./css/main.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body>
+  <div id="app-shell"></div>
+  <main id="main-content" class="page-content">
+    <div class="page-header">
+      <div>
+        <a class="link-btn" href="customers.html">← Back to customers</a>
+        <h1 id="profile-name">Customer profile</h1>
+        <p class="muted" id="profile-subtitle">Loading customer record…</p>
+      </div>
+      <div class="page-header__actions">
+        <button type="button" class="btn btn--ghost" id="print-statement"><i data-lucide="printer" aria-hidden="true"></i> Statement</button>
+        <button type="button" class="btn btn--ghost" data-permission="edit_records" id="change-status">Change status</button>
+        <button type="button" class="btn btn--primary" data-permission="edit_records" id="edit-customer">Edit details</button>
+      </div>
+    </div>
+
+    <div id="profile-body">
+      <section class="card card--pad profile-hero" id="profile-hero"></section>
+
+      <nav class="tabs" aria-label="Customer profile sections">
+        <button type="button" class="tab tab--active" data-tab="overview">Overview</button>
+        <button type="button" class="tab" data-tab="kyc">KYC &amp; Documents</button>
+        <button type="button" class="tab" data-tab="savings">Savings</button>
+        <button type="button" class="tab" data-tab="loans">Loans &amp; Repayments</button>
+        <button type="button" class="tab" data-tab="security">Guarantors &amp; Collateral</button>
+        <button type="button" class="tab" data-tab="communications">Communications</button>
+        <button type="button" class="tab" data-permission="view_audit_logs" data-tab="audit">Audit history</button>
+      </nav>
+
+      <section class="tab-panel" data-panel="overview">
+        <div class="profile-grid">
+          <article class="card card--pad">
+            <h2>Personal &amp; identification</h2>
+            <dl class="detail-list" id="overview-personal"></dl>
+          </article>
+          <article class="card card--pad">
+            <h2>Contact &amp; next of kin</h2>
+            <dl class="detail-list" id="overview-contact"></dl>
+          </article>
+        </div>
+        <article class="card card--pad" style="margin-top:1rem" data-permission="create_records">
+          <h2>Profile photograph</h2>
+          <form id="photo-form" class="upload-form">
+            <div class="upload-controls">
+              <label for="profile-photo">Choose image</label>
+              <input id="profile-photo" type="file" accept="image/jpeg,image/png,image/webp">
+              <label for="profile-camera">Take photo</label>
+              <input id="profile-camera" type="file" accept="image/*" capture="environment">
+            </div>
+            <div class="upload-preview" id="photo-preview"></div>
+            <div class="progress-bar" id="photo-progress" data-upload-progress hidden>
+              <div class="progress-bar__fill"></div><span class="progress-bar__label"></span>
+            </div>
+            <p class="form-error" id="photo-error" role="alert" hidden></p>
+            <button type="submit" class="btn btn--primary btn--sm" id="photo-submit">Upload photograph</button>
+          </form>
+        </article>
+      </section>
+
+      <section class="tab-panel" data-panel="kyc" hidden>
+        <article class="card card--pad">
+          <h2>Upload KYC document</h2>
+          <form id="kyc-upload-form" class="upload-form">
+            <div class="form-grid">
+              <div class="form-group"><label for="kyc-category">Document category *</label>
+                <select id="kyc-category" required>
+                  <option value="national_id">National ID</option>
+                  <option value="passport">Passport</option>
+                  <option value="business_registration">Business registration</option>
+                  <option value="employment">Employment</option>
+                  <option value="proof_of_address">Proof of address</option>
+                  <option value="bank_statement">Bank statement</option>
+                  <option value="guarantor_document">Guarantor document</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div class="form-group"><label for="kyc-expiry">Expiry date (if applicable)</label><input id="kyc-expiry" type="date"></div>
+              <div class="form-group"><label for="kyc-file">Choose file (JPG, PNG, WebP, PDF)</label><input id="kyc-file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
+              <div class="form-group"><label for="kyc-camera">Take photo (mobile)</label><input id="kyc-camera" type="file" accept="image/*" capture="environment"></div>
+            </div>
+            <div class="upload-preview" id="kyc-preview"></div>
+            <div class="progress-bar" id="kyc-progress" data-upload-progress hidden>
+              <div class="progress-bar__fill"></div><span class="progress-bar__label"></span>
+            </div>
+            <p class="form-error" id="kyc-upload-error" role="alert" hidden></p>
+            <button type="submit" class="btn btn--primary btn--sm" id="kyc-upload-submit">Upload document</button>
+          </form>
+        </article>
+        <article class="card card--pad" style="margin-top:1rem">
+          <h2>KYC documents &amp; verification</h2>
+          <div id="profile-kyc-list"></div>
+        </article>
+      </section>
+
+      <section class="tab-panel" data-panel="savings" hidden>
+        <article class="card card--pad"><h2>Savings accounts &amp; transactions</h2><div id="profile-savings"></div></article>
+      </section>
+      <section class="tab-panel" data-panel="loans" hidden>
+        <article class="card card--pad"><h2>Loan accounts &amp; repayment history</h2><div id="profile-loans"></div></article>
+      </section>
+      <section class="tab-panel" data-panel="security" hidden>
+        <article class="card card--pad"><h2>Guarantors &amp; collateral</h2><div id="profile-security"></div></article>
+      </section>
+      <section class="tab-panel" data-panel="communications" hidden>
+        <article class="card card--pad">
+          <h2>Record communication</h2>
+          <form id="comm-form" data-permission="create_records" class="form-grid">
+            <div class="form-group"><label for="comm-channel">Channel *</label><select id="comm-channel" required><option value="call">Call</option><option value="sms">SMS</option><option value="email">Email</option><option value="whatsapp">WhatsApp</option><option value="in_person">In person</option><option value="other">Other</option></select></div>
+            <div class="form-group"><label for="comm-subject">Subject *</label><input id="comm-subject" required maxlength="200"></div>
+            <div class="form-group" style="grid-column:1/-1"><label for="comm-message">Notes *</label><textarea id="comm-message" rows="3" required maxlength="3000"></textarea></div>
+            <div><button type="submit" class="btn btn--primary btn--sm">Save communication</button></div>
+          </form>
+        </article>
+        <article class="card card--pad" style="margin-top:1rem"><h2>Communication history</h2><div id="profile-communications"></div></article>
+      </section>
+      <section class="tab-panel" data-panel="audit" hidden>
+        <article class="card card--pad"><h2>Audit history</h2><div id="profile-audit"></div></article>
+      </section>
+    </div>
+  </main>
+
+  <section class="print-sheet" id="statement-print" hidden></section>
+
+  <script defer src="./js/vendor/firebase-app-compat.js"></script>
+  <script defer src="./js/vendor/firebase-auth-compat.js"></script>
+  <script defer src="./js/vendor/firebase-firestore-compat.js"></script>
+  <script defer src="./js/vendor/firebase-storage-compat.js"></script>
+  <script defer src="./js/vendor/firebase-functions-compat.js"></script>
+  <script defer src="./js/vendor/lucide.min.js"></script>
+  <script defer src="./js/firebase-config.js"></script>
+  <script defer src="./js/firebase-init.js"></script>
+  <script defer src="./js/utils.js"></script>
+  <script defer src="./js/permissions.js"></script>
+  <script defer src="./js/api.js"></script>
+  <script defer src="./js/branding.js"></script>
+  <script defer src="./js/auth.js"></script>
+  <script defer src="./js/notifications.js"></script>
+  <script defer src="./js/validation.js"></script>
+  <script defer src="./js/uploads.js"></script>
+  <script defer src="./js/documents.js"></script>
+  <script defer src="./js/kyc.js"></script>
+  <script defer src="./js/customer-profile.js"></script>
+  <script defer src="./js/app.js"></script>
+  <script>
+    window.addEventListener("DOMContentLoaded", () => window.OcsonApp.boot(() => window.OcsonCustomerProfile.init()));
+  </script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f3d3e">
+  <title>Ocson</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./assets/icons/icon-192.png">
+  <link rel="stylesheet" href="./css/themes.css">
+  <link rel="stylesheet" href="./css/main.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body>
+  <div id="app-shell"></div>
+  <main id="main-content" class="page-content">
+    <div class="page-header">
+      <div>
+        <h1>Dashboard</h1>
+        <p class="muted" id="dashboard-status">Loading live records…</p>
+      </div>
+      <div class="page-header__actions">
+        <a class="btn btn--primary" href="customers.html"><i data-lucide="user-plus" aria-hidden="true"></i> Register customer</a>
+      </div>
+    </div>
+
+    <div class="notice notice--info" id="dashboard-live-notice" hidden></div>
+
+    <div id="dashboard-body">
+      <section class="card card--pad" aria-label="Dashboard filters">
+        <form id="dashboard-filters" class="filter-bar">
+          <div class="filter-field"><label for="filter-from">From</label><input id="filter-from" type="date"></div>
+          <div class="filter-field"><label for="filter-to">To</label><input id="filter-to" type="date"></div>
+          <div class="filter-field"><label for="filter-branch">Branch</label><select id="filter-branch"><option value="">All branches</option></select></div>
+          <div class="filter-field"><label for="filter-product">Loan product</label><select id="filter-product"><option value="">All products</option></select></div>
+          <div class="filter-field"><label for="filter-type">Transaction type</label><select id="filter-type"><option value="">All types</option></select></div>
+          <div class="filter-field"><label for="filter-status">Account status</label><select id="filter-status"><option value="">All statuses</option></select></div>
+          <div class="filter-actions"><button type="submit" class="btn btn--primary btn--sm">Apply</button><button type="button" id="dashboard-reset" class="btn btn--ghost btn--sm">Reset</button></div>
+        </form>
+      </section>
+
+      <section class="kpi-grid" id="dashboard-kpis" aria-label="Key financial indicators"></section>
+
+      <section class="chart-grid" aria-label="Financial charts">
+        <article class="card card--pad chart-card"><h2>Savings deposits vs withdrawals</h2><div class="chart-box" data-chart-host="chart-savings"></div></article>
+        <article class="card card--pad chart-card"><h2>Loan disbursements vs repayments</h2><div class="chart-box" data-chart-host="chart-lending"></div></article>
+        <article class="card card--pad chart-card"><h2>Outstanding portfolio by product</h2><div class="chart-box" data-chart-host="chart-portfolio"></div></article>
+        <article class="card card--pad chart-card"><h2>Income vs expenses</h2><div class="chart-box" data-chart-host="chart-income"></div></article>
+      </section>
+
+      <section class="card card--pad" aria-label="Recent posted transactions">
+        <div class="section-heading"><h2>Recent posted transactions</h2><a class="link-btn" href="transactions.html">View register</a></div>
+        <div id="dashboard-recent"></div>
+      </section>
+    </div>
+  </main>
+
+  <script defer src="./js/vendor/firebase-app-compat.js"></script>
+  <script defer src="./js/vendor/firebase-auth-compat.js"></script>
+  <script defer src="./js/vendor/firebase-firestore-compat.js"></script>
+  <script defer src="./js/vendor/firebase-storage-compat.js"></script>
+  <script defer src="./js/vendor/firebase-functions-compat.js"></script>
+  <script defer src="./js/vendor/chart.umd.min.js"></script>
+  <script defer src="./js/vendor/lucide.min.js"></script>
+  <script defer src="./js/firebase-config.js"></script>
+  <script defer src="./js/firebase-init.js"></script>
+  <script defer src="./js/utils.js"></script>
+  <script defer src="./js/permissions.js"></script>
+  <script defer src="./js/api.js"></script>
+  <script defer src="./js/branding.js"></script>
+  <script defer src="./js/auth.js"></script>
+  <script defer src="./js/notifications.js"></script>
+  <script defer src="./js/dashboard.js"></script>
+  <script defer src="./js/app.js"></script>
+  <script>
+    window.addEventListener("DOMContentLoaded", () => window.OcsonApp.boot(() => window.OcsonDashboard.init()));
+  </script>
+</body>
+</html>

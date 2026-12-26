@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f3d3e">
+  <meta name="description" content="Ocson — secure sign in">
+  <title>Ocson</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./assets/icons/icon-192.png">
+  <link rel="stylesheet" href="./css/themes.css">
+  <link rel="stylesheet" href="./css/main.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body class="login-page">
+  <header class="login-topbar">
+    <span class="connection-status" id="connection-status" role="status">
+      <span class="connection-status__dot"></span><span class="connection-status__label">Online</span>
+    </span>
+    <button type="button" class="icon-btn" id="login-theme-toggle" aria-label="Toggle light or dark theme">
+      <i data-lucide="moon" aria-hidden="true"></i>
+    </button>
+  </header>
+
+  <main class="login-layout">
+    <section class="login-hero" aria-label="About Ocson">
+      <div class="brand-lockup brand-lockup--lg">
+        <img class="brand-lockup__logo" data-brand-logo alt="Ocson" hidden>
+        <span class="brand-lockup__text" data-brand-text>OCSON</span>
+        <span class="brand-lockup__name" data-brand-name>OCSON</span>
+      </div>
+      <p class="login-hero__tagline" data-brand-tagline hidden></p>
+      <h1>Secure financial management for your institution.</h1>
+      <p>Customers, savings, lending, group portfolios and double-entry accounting — in one auditable system.</p>
+      <ul class="login-hero__list">
+        <li><i data-lucide="shield-check" aria-hidden="true"></i> Role-based, server-enforced access</li>
+        <li><i data-lucide="book-open" aria-hidden="true"></i> Double-entry accounting and audit trails</li>
+        <li><i data-lucide="smartphone" aria-hidden="true"></i> Works on phones, tablets and desktops</li>
+      </ul>
+    </section>
+
+    <section class="login-card" aria-labelledby="login-heading">
+      <div id="login-setup-host"></div>
+      <div class="brand-lockup brand-lockup--compact login-card__brand">
+        <img class="brand-lockup__logo" data-brand-logo alt="Ocson" hidden>
+        <span class="brand-lockup__text" data-brand-text>OCSON</span>
+        <span class="brand-lockup__name" data-brand-name>OCSON</span>
+      </div>
+      <h2 id="login-heading">Sign in to Ocson</h2>
+      <p class="muted" id="login-subtitle">Use your organisation-issued account.</p>
+
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label for="login-email">Email address</label>
+          <input id="login-email" name="email" type="email" autocomplete="email" required placeholder="name@organisation.org">
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required minlength="8" placeholder="Enter your password">
+        </div>
+        <p class="form-error" id="login-error" role="alert" hidden></p>
+        <button type="submit" class="btn btn--primary btn--block" id="login-submit">Sign in</button>
+      </form>
+
+      <div class="login-card__links">
+        <button type="button" class="link-btn" id="show-reset">Forgot password?</button>
+      </div>
+
+      <form id="reset-form" novalidate hidden>
+        <div class="form-group">
+          <label for="reset-email">Email address</label>
+          <input id="reset-email" name="resetEmail" type="email" autocomplete="email" required placeholder="name@organisation.org">
+        </div>
+        <p class="form-error" id="reset-error" role="alert" hidden></p>
+        <p class="form-success" id="reset-success" role="status" hidden></p>
+        <button type="submit" class="btn btn--primary btn--block">Send password reset email</button>
+        <button type="button" class="link-btn" id="show-login">Back to sign in</button>
+      </form>
+
+      <p class="login-card__foot muted">First administrator setup is performed securely by the organisation owner — see <code>docs/INSTALLATION.md</code>.</p>
+    </section>
+  </main>
+
+  <script defer src="./js/vendor/firebase-app-compat.js"></script>
+  <script defer src="./js/vendor/firebase-auth-compat.js"></script>
+  <script defer src="./js/vendor/firebase-firestore-compat.js"></script>
+  <script defer src="./js/vendor/firebase-storage-compat.js"></script>
+  <script defer src="./js/vendor/firebase-functions-compat.js"></script>
+  <script defer src="./js/vendor/lucide.min.js"></script>
+  <script defer src="./js/firebase-config.js"></script>
+  <script defer src="./js/firebase-init.js"></script>
+  <script defer src="./js/utils.js"></script>
+  <script defer src="./js/permissions.js"></script>
+  <script defer src="./js/api.js"></script>
+  <script defer src="./js/branding.js"></script>
+  <script defer src="./js/auth.js"></script>
+  <script defer src="./js/validation.js"></script>
+  <script defer src="./js/login.js"></script>
+</body>
+</html>

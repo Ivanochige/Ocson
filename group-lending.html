@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f3d3e">
+  <title>Ocson</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./assets/icons/icon-192.png">
+  <link rel="stylesheet" href="./css/themes.css">
+  <link rel="stylesheet" href="./css/main.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body>
+  <div id="app-shell"></div>
+  <main id="main-content" class="page-content">
+    <div class="page-header">
+      <div><h1>Group Lending</h1><p class="muted">Solidarity groups, membership, group savings, meetings, group loan applications and per-member allocations.</p></div>
+      <div class="page-header__actions">
+        <button type="button" class="btn btn--primary" data-permission="create_records" id="new-group">New group</button>
+        <button type="button" class="btn btn--secondary" data-permission="create_records" id="new-group-app">New group loan application</button>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Group lending sections">
+      <button type="button" class="tab tab--active" role="tab" aria-selected="true" data-gtab="groups">Groups</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-gtab="applications">Group applications</button>
+    </div>
+
+    <section id="gtab-groups" class="gtab-panel">
+      <div class="card card--pad">
+        <form id="group-filters" class="filter-bar">
+          <div class="filter-field"><label for="g-q">Search</label><input id="g-q" type="search" placeholder="Group name, code, ID or district"></div>
+          <div class="filter-field"><label for="g-status">Status</label><select id="g-status">
+            <option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="dissolved">Dissolved</option>
+          </select></div>
+          <div class="filter-field"><label for="g-district">District</label><input id="g-district" placeholder="District"></div>
+          <div class="filter-actions"><button type="submit" class="btn btn--primary btn--sm">Search</button><button type="button" class="btn btn--ghost btn--sm" id="g-clear">Clear</button></div>
+        </form>
+      </div>
+      <div class="card card--pad" style="margin-top:1rem">
+        <div class="section-heading"><h2>Registered groups</h2>
+          <div class="pager"><button type="button" class="btn btn--sm btn--ghost" id="g-prev" disabled>Previous</button><button type="button" class="btn btn--sm btn--ghost" id="g-next" disabled>Next</button></div>
+        </div>
+        <div id="groups-list"></div>
+      </div>
+    </section>
+
+    <section id="gtab-applications" class="gtab-panel" hidden>
+      <div class="card card--pad">
+        <form id="gapp-filters" class="filter-bar">
+          <div class="filter-field"><label for="gapp-status">Status</label><select id="gapp-status">
+            <option value="">All statuses</option><option value="submitted">Submitted</option><option value="assessed">Assessed</option>
+            <option value="approved">Approved</option><option value="rejected">Rejected</option><option value="disbursed">Disbursed</option>
+          </select></div>
+          <div class="filter-field"><label for="gapp-group">Group ID</label><input id="gapp-group" placeholder="GRP00001"></div>
+          <div class="filter-actions"><button type="submit" class="btn btn--primary btn--sm">Filter</button></div>
+        </form>
+      </div>
+      <div class="card card--pad" style="margin-top:1rem">
+        <div class="section-heading"><h2>Group loan applications</h2>
+          <div class="pager"><button type="button" class="btn btn--sm btn--ghost" id="gapp-prev" disabled>Previous</button><button type="button" class="btn btn--sm btn--ghost" id="gapp-next" disabled>Next</button></div>
+        </div>
+        <div id="group-apps-list"></div>
+      </div>
+    </section>
+
+    <section class="card card--pad" id="group-detail" style="margin-top:1rem" hidden>
+      <div class="section-heading">
+        <h2 id="group-detail-title">Group detail</h2>
+        <div class="filter-actions">
+          <button type="button" class="btn btn--primary btn--sm" data-permission="create_records" id="g-add-member">Add member</button>
+          <button type="button" class="btn btn--secondary btn--sm" data-permission="create_records" id="g-add-meeting">Record meeting</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-permission="receive_repayments" id="g-deposit">Deposit</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-permission="process_savings_withdrawals" id="g-withdraw">Withdraw</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-permission="edit_records" id="g-edit">Edit</button>
+          <button type="button" class="btn btn--ghost btn--sm" id="g-statement">Statement</button>
+          <button type="button" class="icon-btn" id="g-close-detail" aria-label="Close group detail"><i data-lucide="x" aria-hidden="true"></i></button>
+        </div>
+      </div>
+      <div id="group-detail-notices"></div>
+      <div id="group-detail-summary" class="profile-grid"></div>
+      <div class="tabs tabs--compact" role="tablist" aria-label="Group detail sections">
+        <button type="button" class="tab tab--active" role="tab" data-gdetail-tab="members">Members</button>
+        <button type="button" class="tab" role="tab" data-gdetail-tab="savings">Savings contributions</button>
+        <button type="button" class="tab" role="tab" data-gdetail-tab="meetings">Meetings</button>
+        <button type="button" class="tab" role="tab" data-gdetail-tab="loans">Group loans &amp; allocations</button>
+        <button type="button" class="tab" role="tab" data-gdetail-tab="applications">Applications</button>
+      </div>
+      <div data-gdetail-panel="members" id="g-members"></div>
+      <div data-gdetail-panel="savings" id="g-savings" hidden></div>
+      <div data-gdetail-panel="meetings" id="g-meetings" hidden></div>
+      <div data-gdetail-panel="loans" id="g-loans" hidden></div>
+      <div data-gdetail-panel="applications" id="g-apps" hidden></div>
+    </section>
+  </main>
+
+  <section class="print-sheet" id="group-print" hidden></section>
+
+  <script defer src="./js/vendor/firebase-app-compat.js"></script>
+  <script defer src="./js/vendor/firebase-auth-compat.js"></script>
+  <script defer src="./js/vendor/firebase-firestore-compat.js"></script>
+  <script defer src="./js/vendor/firebase-storage-compat.js"></script>
+  <script defer src="./js/vendor/firebase-functions-compat.js"></script>
+  <script defer src="./js/vendor/lucide.min.js"></script>
+  <script defer src="./js/firebase-config.js"></script>
+  <script defer src="./js/firebase-init.js"></script>
+  <script defer src="./js/utils.js"></script>
+  <script defer src="./js/permissions.js"></script>
+  <script defer src="./js/api.js"></script>
+  <script defer src="./js/branding.js"></script>
+  <script defer src="./js/auth.js"></script>
+  <script defer src="./js/notifications.js"></script>
+  <script defer src="./js/validation.js"></script>
+  <script defer src="./js/group-lending.js"></script>
+  <script defer src="./js/app.js"></script>
+  <script>
+    window.addEventListener("DOMContentLoaded", () => window.OcsonApp.boot(() => window.OcsonGroupLending.init()));
+  </script>
+</body>
+</html>

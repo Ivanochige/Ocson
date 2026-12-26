@@ -1,0 +1,188 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f3d3e">
+  <title>Ocson</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./assets/icons/icon-192.png">
+  <link rel="stylesheet" href="./css/themes.css">
+  <link rel="stylesheet" href="./css/main.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body data-accounting-view="journals">
+  <div id="app-shell"></div>
+  <main id="main-content" class="page-content">
+    <div class="page-header">
+      <div><h1>Transactions & Journals</h1><p class="muted">Posted double-entry journals and central transaction register. Corrections require audited reversals.</p></div>
+      <div class="page-header__actions">
+        <button type="button" class="btn btn--primary" data-permission="approve_transactions" data-acc-action="post-journal">Post journal</button>
+        <button type="button" class="btn btn--secondary" data-permission="approve_transactions" data-acc-action="record-expense">Record expense</button>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Accounting sections" id="acc-tabs">
+      <button type="button" class="tab tab--active" role="tab" aria-selected="true" data-acc-tab="overview">Financial statements</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-acc-tab="accounts">Chart of accounts</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-acc-tab="journals">Journals</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-acc-tab="ledger">General ledger</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-acc-tab="cashbook">Cashbook</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-acc-tab="expenses">Expenses</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-acc-tab="reconciliation">Reconciliation</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-acc-tab="periods">Periods</button>
+    </div>
+
+    <section id="acc-panel-overview" class="acc-panel">
+      <div class="card card--pad">
+        <form id="fs-form" class="filter-bar">
+          <div class="filter-field"><label for="fs-from">From (optional)</label><input id="fs-from" type="date"></div>
+          <div class="filter-field"><label for="fs-to">To</label><input id="fs-to" type="date"></div>
+          <div class="filter-actions">
+            <button type="submit" class="btn btn--primary btn--sm">Generate statements</button>
+            <button type="button" class="btn btn--ghost btn--sm" data-permission="view_financial_reports" id="tb-generate">Trial balance</button>
+            <button type="button" class="btn btn--ghost btn--sm" data-permission="view_financial_reports" id="fs-print">Print</button>
+          </div>
+        </form>
+        <div id="fs-notices"></div>
+        <div id="fs-result" style="margin-top:1rem"></div>
+        <div id="tb-result" style="margin-top:1.5rem"></div>
+      </div>
+    </section>
+
+    <section id="acc-panel-accounts" class="acc-panel" hidden>
+      <div class="card card--pad">
+        <div class="section-heading"><h2>Chart of accounts</h2>
+          <div class="filter-actions">
+            <button type="button" class="btn btn--secondary btn--sm" data-permission="change_settings" id="acc-seed">Seed default chart</button>
+            <button type="button" class="btn btn--primary btn--sm" data-permission="change_settings" id="acc-new-account">New account</button>
+          </div>
+        </div>
+        <div id="accounts-list"></div>
+      </div>
+    </section>
+
+    <section id="acc-panel-journals" class="acc-panel" hidden>
+      <div class="card card--pad">
+        <form id="journal-filters" class="filter-bar">
+          <div class="filter-field"><label for="jn-from">From</label><input id="jn-from" type="date"></div>
+          <div class="filter-field"><label for="jn-to">To</label><input id="jn-to" type="date"></div>
+          <div class="filter-field"><label for="jn-type">Type</label><select id="jn-type">
+            <option value="">All types</option><option value="journal">Journal</option><option value="expense">Expense</option>
+            <option value="adjustment">Adjustment</option><option value="reversal">Reversal</option>
+          </select></div>
+          <div class="filter-actions"><button type="submit" class="btn btn--primary btn--sm">Filter</button></div>
+        </form>
+      </div>
+      <div class="card card--pad" style="margin-top:1rem">
+        <div class="section-heading"><h2>Posted journal entries</h2>
+          <div class="pager"><button type="button" class="btn btn--sm btn--ghost" id="jn-prev" disabled>Previous</button><button type="button" class="btn btn--sm btn--ghost" id="jn-next" disabled>Next</button></div>
+        </div>
+        <div id="journals-list"></div>
+      </div>
+    </section>
+
+    <section id="acc-panel-ledger" class="acc-panel" hidden>
+      <div class="card card--pad">
+        <form id="ledger-form" class="filter-bar">
+          <div class="filter-field"><label for="lg-account">Account *</label><select id="lg-account" required></select></div>
+          <div class="filter-field"><label for="lg-from">From (optional)</label><input id="lg-from" type="date"></div>
+          <div class="filter-field"><label for="lg-to">To (optional)</label><input id="lg-to" type="date"></div>
+          <div class="filter-actions"><button type="submit" class="btn btn--primary btn--sm">Open ledger</button></div>
+        </form>
+        <div id="ledger-result" style="margin-top:1rem"></div>
+      </div>
+    </section>
+
+    <section id="acc-panel-cashbook" class="acc-panel" hidden>
+      <div class="card card--pad">
+        <div class="section-heading"><h2>Cash &amp; bank accounts</h2>
+          <div class="filter-actions">
+            <button type="button" class="btn btn--sm btn--secondary" data-permission="change_settings" id="acc-new-cash">New cash account</button>
+            <button type="button" class="btn btn--sm btn--secondary" data-permission="change_settings" id="acc-new-bank">New bank / mobile money account</button>
+          </div>
+        </div>
+        <div id="cash-accounts-list"></div>
+      </div>
+      <div class="card card--pad" style="margin-top:1rem">
+        <form id="cashbook-form" class="filter-bar">
+          <div class="filter-field"><label for="cb-account">Account</label><select id="cb-account"></select></div>
+          <div class="filter-field"><label for="cb-from">From</label><input id="cb-from" type="date"></div>
+          <div class="filter-field"><label for="cb-to">To</label><input id="cb-to" type="date"></div>
+          <div class="filter-actions"><button type="submit" class="btn btn--primary btn--sm">Open cashbook</button></div>
+        </form>
+        <div id="cashbook-result" style="margin-top:1rem"></div>
+      </div>
+    </section>
+
+    <section id="acc-panel-expenses" class="acc-panel" hidden>
+      <div class="card card--pad">
+        <form id="expense-filters" class="filter-bar">
+          <div class="filter-field"><label for="ex-from">From</label><input id="ex-from" type="date"></div>
+          <div class="filter-field"><label for="ex-to">To</label><input id="ex-to" type="date"></div>
+          <div class="filter-field"><label for="ex-category">Expense category</label><select id="ex-category"></select></div>
+          <div class="filter-actions"><button type="submit" class="btn btn--primary btn--sm">Filter</button></div>
+        </form>
+      </div>
+      <div class="card card--pad" style="margin-top:1rem">
+        <div class="section-heading"><h2>Expense vouchers</h2>
+          <button type="button" class="btn btn--primary btn--sm" data-permission="approve_transactions" data-acc-action="record-expense">Record expense</button>
+        </div>
+        <div id="expenses-list"></div>
+      </div>
+    </section>
+
+    <section id="acc-panel-reconciliation" class="acc-panel" hidden>
+      <div class="card card--pad">
+        <form id="recon-form" class="filter-bar">
+          <div class="filter-field"><label for="rc-account">Cash / bank account *</label><select id="rc-account" required></select></div>
+          <div class="filter-field"><label for="rc-date">Statement date *</label><input id="rc-date" type="date" required></div>
+          <div class="filter-field"><label for="rc-balance">Statement closing balance (UGX) *</label><input id="rc-balance" inputmode="numeric" required></div>
+          <div class="filter-field"><label for="rc-adj">Adjustments (signed UGX)</label><input id="rc-adj" inputmode="numeric" value="0"></div>
+          <div class="filter-field"><label for="rc-notes">Notes</label><input id="rc-notes" maxlength="1000"></div>
+          <div class="filter-actions"><button type="submit" class="btn btn--primary btn--sm" data-permission="approve_transactions">Record reconciliation</button></div>
+        </form>
+        <p class="muted">Book balances are derived from posted transactions only. Differences are recorded transparently; no posted transaction is silently edited.</p>
+      </div>
+      <div class="card card--pad" style="margin-top:1rem">
+        <div class="section-heading"><h2>Reconciliation history</h2></div>
+        <div id="recon-list"></div>
+      </div>
+    </section>
+
+    <section id="acc-panel-periods" class="acc-panel" hidden>
+      <div class="card card--pad">
+        <div class="section-heading"><h2>Accounting periods</h2>
+          <button type="button" class="btn btn--primary btn--sm" data-permission="change_settings" id="acc-new-period">New period</button>
+        </div>
+        <div id="periods-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <section class="print-sheet" id="acc-print" hidden></section>
+
+  <script defer src="./js/vendor/firebase-app-compat.js"></script>
+  <script defer src="./js/vendor/firebase-auth-compat.js"></script>
+  <script defer src="./js/vendor/firebase-firestore-compat.js"></script>
+  <script defer src="./js/vendor/firebase-storage-compat.js"></script>
+  <script defer src="./js/vendor/firebase-functions-compat.js"></script>
+  <script defer src="./js/vendor/lucide.min.js"></script>
+  <script defer src="./js/firebase-config.js"></script>
+  <script defer src="./js/firebase-init.js"></script>
+  <script defer src="./js/utils.js"></script>
+  <script defer src="./js/permissions.js"></script>
+  <script defer src="./js/api.js"></script>
+  <script defer src="./js/branding.js"></script>
+  <script defer src="./js/auth.js"></script>
+  <script defer src="./js/notifications.js"></script>
+  <script defer src="./js/validation.js"></script>
+  <script defer src="./js/accounting.js"></script>
+  <script defer src="./js/app.js"></script>
+  <script>
+    window.addEventListener("DOMContentLoaded", () => window.OcsonApp.boot(() => window.OcsonAccounting.init()));
+  </script>
+</body>
+</html>

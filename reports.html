@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f3d3e">
+  <title>Ocson</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./assets/icons/icon-192.png">
+  <link rel="stylesheet" href="./css/themes.css">
+  <link rel="stylesheet" href="./css/main.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body>
+  <div id="app-shell"></div>
+  <main id="main-content" class="page-content">
+    <div class="page-header">
+      <div><h1>Reports</h1><p class="muted">Period reports, arrears ageing, CSV/PDF exports and transactional email queue. All figures derive from posted records in UGX.</p></div>
+      <div class="page-header__actions">
+        <button type="button" class="btn btn--secondary btn--sm" id="rp-export-csv" data-permission="view_financial_reports">Export CSV</button>
+        <button type="button" class="btn btn--secondary btn--sm" id="rp-export-pdf" data-permission="view_financial_reports">Export PDF</button>
+        <button type="button" class="btn btn--ghost btn--sm" id="rp-print" data-permission="view_financial_reports">Print</button>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Report sections" id="rp-tabs">
+      <button type="button" class="tab tab--active" role="tab" aria-selected="true" data-rp-tab="portfolio" data-permission="view_financial_reports">Loan portfolio</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-rp-tab="savings" data-permission="view_financial_reports">Savings</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-rp-tab="arrears" data-permission="view_financial_reports">Arrears ageing</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-rp-tab="groups" data-permission="view_financial_reports">Groups</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-rp-tab="cashflow" data-permission="view_financial_reports">Cashflow</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-rp-tab="journal" data-permission="view_financial_reports">Journals</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-rp-tab="exports" data-permission="view_financial_reports">Custom export</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-rp-tab="email" data-permission="view_records">Email queue</button>
+    </div>
+
+    <section id="rp-panel-reports" class="rp-panel">
+      <div class="card card--pad">
+        <form id="rp-filters" class="filter-bar">
+          <div class="filter-field"><label for="rp-from">From</label><input id="rp-from" type="date"></div>
+          <div class="filter-field"><label for="rp-to">To</label><input id="rp-to" type="date"></div>
+          <div class="filter-field" id="rp-asof-field" hidden><label for="rp-asof">As at</label><input id="rp-asof" type="date"></div>
+          <div class="filter-field" id="rp-branch-field"><label for="rp-branch">Branch</label><input id="rp-branch" maxlength="100" placeholder="Branch ID"></div>
+          <div class="filter-field" id="rp-product-field"><label for="rp-product">Product</label><input id="rp-product" maxlength="60" placeholder="Product ID"></div>
+          <div class="filter-field" id="rp-account-field" hidden><label for="rp-account">Account</label><input id="rp-account" maxlength="150" placeholder="Account ID"></div>
+          <div class="filter-actions"><button type="submit" class="btn btn--primary btn--sm">Run report</button></div>
+        </form>
+        <div id="rp-notices" style="margin-top:.75rem"></div>
+        <div id="rp-summary" class="profile-grid" style="margin-top:1rem"></div>
+        <div id="rp-chart" style="margin-top:1rem"></div>
+        <div id="rp-result" style="margin-top:1rem"></div>
+      </div>
+    </section>
+
+    <section id="rp-panel-exports" class="rp-panel" hidden>
+      <div class="card card--pad">
+        <h2>Server-generated export</h2>
+        <p class="muted">Exports are generated from posted records with server-side RBAC and formula-injection-safe CSV escaping. Bounded reads are flagged explicitly.</p>
+        <div class="form-grid">
+          <div class="form-group"><label for="ex-type">Report *</label><select id="ex-type" required>
+            <option value="portfolio">Loan portfolio</option>
+            <option value="savings">Savings movements</option>
+            <option value="arrears">Arrears ageing</option>
+            <option value="groups">Groups</option>
+            <option value="cashflow">Cashflow / transactions</option>
+            <option value="journal">Journal register</option>
+            <option value="trial_balance">Trial balance</option>
+          </select></div>
+          <div class="form-group"><label for="ex-format">Format *</label><select id="ex-format" required>
+            <option value="csv">CSV (spreadsheet)</option>
+            <option value="pdf-data">PDF table data (jsPDF)</option>
+          </select></div>
+          <div class="form-group"><label for="ex-from">From</label><input id="ex-from" type="date"></div>
+          <div class="form-group"><label for="ex-to">To</label><input id="ex-to" type="date"></div>
+          <div class="form-group"><label for="ex-asof">As at</label><input id="ex-asof" type="date"></div>
+        </div>
+        <div class="filter-actions"><button type="button" class="btn btn--primary" id="ex-run">Generate export</button></div>
+        <div id="ex-result" style="margin-top:1rem"></div>
+      </div>
+    </section>
+
+    <section id="rp-panel-email" class="rp-panel" hidden>
+      <div class="profile-grid">
+        <div class="card card--pad">
+          <div class="section-heading"><h2>Transactional email</h2><span id="em-provider"></span></div>
+          <p class="muted">Provider credentials are supplied as Cloud Functions secrets, never stored in Firestore. Queued messages stay <code>pending_provider</code> until a provider is configured and delivery is confirmed.</p>
+          <div id="em-queue"></div>
+        </div>
+        <div class="card card--pad">
+          <h3>Queue customer email</h3>
+          <form id="em-form">
+            <div class="form-group"><label for="em-customer">Customer ID *</label><input id="em-customer" required maxlength="150"></div>
+            <div class="form-group"><label for="em-category">Category</label><select id="em-category">
+              <option value="general">General</option><option value="receipt">Receipt</option>
+              <option value="loan_reminder">Loan reminder</option><option value="statement">Statement</option>
+              <option value="kyc_update">KYC update</option><option value="approval">Approval</option>
+            </select></div>
+            <div class="form-group"><label for="em-subject">Subject *</label><input id="em-subject" required maxlength="200"></div>
+            <div class="form-group"><label for="em-body">Message *</label><textarea id="em-body" rows="5" required maxlength="5000"></textarea></div>
+            <div class="filter-actions">
+              <button type="submit" class="btn btn--primary" data-permission="create_records">Queue email</button>
+              <button type="button" class="btn btn--secondary" id="em-send" data-permission="manage_users">Deliver queued</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section class="print-sheet" id="rp-print-sheet" hidden></section>
+
+  <script defer src="./js/vendor/firebase-app-compat.js"></script>
+  <script defer src="./js/vendor/firebase-auth-compat.js"></script>
+  <script defer src="./js/vendor/firebase-firestore-compat.js"></script>
+  <script defer src="./js/vendor/firebase-storage-compat.js"></script>
+  <script defer src="./js/vendor/firebase-functions-compat.js"></script>
+  <script defer src="./js/vendor/chart.umd.min.js"></script>
+  <script defer src="./js/vendor/jspdf.umd.min.js"></script>
+  <script defer src="./js/vendor/lucide.min.js"></script>
+  <script defer src="./js/firebase-config.js"></script>
+  <script defer src="./js/firebase-init.js"></script>
+  <script defer src="./js/utils.js"></script>
+  <script defer src="./js/permissions.js"></script>
+  <script defer src="./js/api.js"></script>
+  <script defer src="./js/branding.js"></script>
+  <script defer src="./js/auth.js"></script>
+  <script defer src="./js/notifications.js"></script>
+  <script defer src="./js/reports.js"></script>
+  <script defer src="./js/app.js"></script>
+  <script>
+    window.addEventListener("DOMContentLoaded", () => window.OcsonApp.boot(() => window.OcsonReports.init()));
+  </script>
+</body>
+</html>

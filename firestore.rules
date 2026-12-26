@@ -1,0 +1,122 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    function userData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function userExists() {
+      return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function activeUser() {
+      return userExists() && userData().active != false;
+    }
+
+    function userRole() {
+      return activeUser() ? userData().role : null;
+    }
+
+    function roleDocPermissions() {
+      return userRole() != null && exists(/databases/$(database)/documents/roles/$(userRole()))
+        ? get(/databases/$(database)/documents/roles/$(userRole())).data.permissions
+        : [];
+    }
+
+    function hasPermission(permission) {
+      return activeUser() && (
+        userRole() == 'super_admin' ||
+        permission in roleDocPermissions() ||
+        (userData().customPermissions == true && permission in userData().permissions)
+      );
+    }
+
+    // Public branding document required for the login screen and dynamic branding.
+    match /organisation_profile/public {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // All privileged organisation settings and branding changes are server-side only.
+    match /organisation_profile/{docId} {
+      allow read: if hasPermission('change_settings');
+      allow write: if false;
+    }
+
+    match /users/{uid} {
+      allow read: if (signedIn() && request.auth.uid == uid) || hasPermission('manage_users');
+      allow write: if false;
+    }
+
+    match /roles/{roleId} {
+      allow read: if hasPermission('manage_users') || hasPermission('change_settings');
+      allow write: if false;
+    }
+
+    match /permissions/{docId} {
+      allow read: if hasPermission('manage_users') || hasPermission('change_settings');
+      allow write: if false;
+    }
+
+    match /system_settings/{docId} {
+      allow read: if hasPermission('view_records') || hasPermission('change_settings');
+      allow write: if false;
+    }
+
+    // Operational records: read-only to authorised staff; all writes via Cloud Functions.
+    match /customers/{docId} { allow read: if hasPermission('view_records'); allow write: if false; }
+    match /customer_kyc/{docId} { allow read: if hasPermission('view_records'); allow write: if false; }
+    match /customer_communications/{docId} { allow read: if hasPermission('view_records'); allow write: if false; }
+    match /staff_documents/{docId} { allow read: if hasPermission('access_confidential_documents'); allow write: if false; }
+    match /upload_tickets/{docId} { allow read, write: if false; }
+    match /groups/{docId} { allow read: if hasPermission('view_records'); allow write: if false; }
+    match /group_members/{docId} { allow read: if hasPermission('view_records'); allow write: if false; }
+    match /group_meetings/{docId} { allow read: if hasPermission('view_records'); allow write: if false; }
+    match /group_savings_transactions/{docId} { allow read: if hasPermission('view_records'); allow write: if false; }
+    match /group_loan_applications/{docId} { allow read: if hasPermission('view_records'); allow write: if false; }
+    match /loan_products/{docId} { allow read: if hasPermission('view_records'); allow write: if false; }
+    match /savings_products/{docId} { allow read: if hasPermission('view_records'); allow write: if false; }
+    match /savings_accounts/{docId} { allow read: if hasPermission('view_records'); allow write: if false; }
+    match /savings_transactions/{docId} { allow read: if hasPermission('view_records'); allow write: if false; }
+    match /loan_applications/{docId} { allow read: if hasPermission('view_records'); allow write: if false; }
+    match /loans/{docId} { allow read: if hasPermission('view_records'); allow write: if false; }
+    match /loan_schedules/{docId} { allow read: if hasPermission('view_records'); allow write: if false; }
+    match /loan_repayments/{docId} { allow read: if hasPermission('view_records'); allow write: if false; }
+    match /group_loan_allocations/{docId} { allow read: if hasPermission('view_records'); allow write: if false; }
+    match /guarantors/{docId} { allow read: if hasPermission('view_records'); allow write: if false; }
+    match /collateral/{docId} { allow read: if hasPermission('view_records'); allow write: if false; }
+    match /cash_accounts/{docId} { allow read: if hasPermission('view_records'); allow write: if false; }
+    match /bank_accounts/{docId} { allow read: if hasPermission('view_records'); allow write: if false; }
+    match /expenses/{docId} { allow read: if hasPermission('view_records'); allow write: if false; }
+    match /transactions/{docId} { allow read: if hasPermission('view_records'); allow write: if false; }
+    match /reconciliations/{docId} { allow read: if hasPermission('view_records'); allow write: if false; }
+    match /documents/{docId} { allow read: if hasPermission('access_confidential_documents'); allow write: if false; }
+    match /branches/{docId} { allow read: if hasPermission('view_records'); allow write: if false; }
+    match /numbering_series/{docId} { allow read: if hasPermission('view_records'); allow write: if false; }
+    match /email_notifications/{docId} { allow read: if hasPermission('view_records'); allow write: if false; }
+
+    // Accounting and audit records.
+    match /chart_of_accounts/{docId} { allow read: if hasPermission('view_financial_reports') || hasPermission('view_records'); allow write: if false; }
+    match /journal_entries/{docId} { allow read: if hasPermission('view_financial_reports') || hasPermission('view_records'); allow write: if false; }
+    match /journal_lines/{docId} { allow read: if hasPermission('view_financial_reports') || hasPermission('view_records'); allow write: if false; }
+    match /accounting_periods/{docId} { allow read: if hasPermission('view_records'); allow write: if false; }
+    match /bank_reconciliations/{docId} { allow read: if hasPermission('view_records'); allow write: if false; }
+    match /audit_logs/{docId} { allow read: if hasPermission('view_audit_logs'); allow write: if false; }
+
+    // Direct client notification reads limited to the recipient.
+    match /notifications/{docId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.visibleTo;
+      allow write: if false;
+    }
+
+    // Deny anything not explicitly declared.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

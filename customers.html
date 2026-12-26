@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f3d3e">
+  <title>Ocson</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./assets/icons/icon-192.png">
+  <link rel="stylesheet" href="./css/themes.css">
+  <link rel="stylesheet" href="./css/main.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body>
+  <div id="app-shell"></div>
+  <main id="main-content" class="page-content">
+    <div class="page-header">
+      <div><h1>Customers</h1><p class="muted">Customer register, identification and KYC review.</p></div>
+      <div class="page-header__actions">
+        <button type="button" class="btn btn--secondary" id="show-kyc-queue">KYC review queue</button>
+        <button type="button" class="btn btn--primary" data-permission="create_records" id="open-register"><i data-lucide="user-plus" aria-hidden="true"></i> Register customer</button>
+      </div>
+    </div>
+
+    <section class="card card--pad" id="register-section" hidden>
+      <div class="section-heading"><h2>Register customer</h2><button type="button" class="icon-btn" id="close-register" aria-label="Close registration form"><i data-lucide="x" aria-hidden="true"></i></button></div>
+      <form id="customer-form" novalidate>
+        <div class="form-grid">
+          <div class="form-group"><label for="c-first">First name *</label><input id="c-first" name="firstName" required maxlength="100"></div>
+          <div class="form-group"><label for="c-middle">Middle name</label><input id="c-middle" name="middleName" maxlength="100"></div>
+          <div class="form-group"><label for="c-last">Last name *</label><input id="c-last" name="lastName" required maxlength="100"></div>
+          <div class="form-group"><label for="c-gender">Gender</label><select id="c-gender" name="gender"><option value="">Select</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option><option value="prefer_not_to_say">Prefer not to say</option></select></div>
+          <div class="form-group"><label for="c-dob">Date of birth</label><input id="c-dob" name="dateOfBirth" type="date"></div>
+          <div class="form-group"><label for="c-nationality">Nationality</label><input id="c-nationality" name="nationality" value="Ugandan" maxlength="80"></div>
+          <div class="form-group"><label for="c-nin">National ID number (NIN)</label><input id="c-nin" name="nin" maxlength="40"></div>
+          <div class="form-group"><label for="c-passport">Passport number</label><input id="c-passport" name="passportNumber" maxlength="40"></div>
+          <div class="form-group"><label for="c-phone">Telephone number *</label><input id="c-phone" name="phone" type="tel" required placeholder="+2567XXXXXXXX"></div>
+          <div class="form-group"><label for="c-alt">Alternative telephone</label><input id="c-alt" name="alternativePhone" type="tel"></div>
+          <div class="form-group"><label for="c-email">Email address</label><input id="c-email" name="email" type="email"></div>
+          <div class="form-group"><label for="c-address">Residential address</label><input id="c-address" name="residentialAddress" maxlength="300"></div>
+          <div class="form-group"><label for="c-district">District</label><input id="c-district" name="district" maxlength="100"></div>
+          <div class="form-group"><label for="c-occupation">Occupation</label><input id="c-occupation" name="occupation" maxlength="120"></div>
+          <div class="form-group"><label for="c-employer">Employer or business name</label><input id="c-employer" name="employerOrBusiness" maxlength="200"></div>
+          <div class="form-group"><label for="c-kin">Next of kin</label><input id="c-kin" name="nextOfKin" maxlength="200"></div>
+          <div class="form-group"><label for="c-kin-contact">Next-of-kin contact</label><input id="c-kin-contact" name="nextOfKinContact" type="tel"></div>
+          <div class="form-group"><label for="c-officer">Assigned loan officer ID</label><input id="c-officer" name="assignedOfficerId" maxlength="150"></div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn--primary" id="customer-submit">Save customer</button>
+          <button type="button" class="btn btn--ghost" id="cancel-register">Cancel</button>
+        </div>
+      </form>
+      <p class="muted">A profile photograph and KYC documents can be uploaded from the customer profile after registration.</p>
+    </section>
+
+    <section class="card card--pad" id="kyc-queue-section" hidden>
+      <div class="section-heading"><h2>KYC review queue</h2><button type="button" class="icon-btn" id="close-kyc-queue" aria-label="Close KYC queue"><i data-lucide="x" aria-hidden="true"></i></button></div>
+      <div class="filter-bar">
+        <div class="filter-field"><label for="kyc-status">Status</label>
+          <select id="kyc-status"><option value="pending">Pending</option><option value="submitted">Submitted</option><option value="under_review">Under review</option><option value="verified">Verified</option><option value="rejected">Rejected</option><option value="expired">Expired</option><option value="all">All</option></select>
+        </div>
+        <div class="filter-actions"><button type="button" class="btn btn--primary btn--sm" id="kyc-refresh">Refresh</button></div>
+      </div>
+      <div id="kyc-queue-body" style="margin-top:1rem"></div>
+    </section>
+
+    <section class="card card--pad">
+      <form id="customer-filters" class="filter-bar">
+        <div class="filter-field"><label for="q">Search</label><input id="q" type="search" placeholder="Name, ID, phone, NIN or email"></div>
+        <div class="filter-field"><label for="f-status">Status</label><select id="f-status"><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="suspended">Suspended</option><option value="archived">Archived</option></select></div>
+        <div class="filter-field"><label for="f-district">District</label><input id="f-district" placeholder="Filter by district"></div>
+        <div class="filter-field"><label for="f-officer">Loan officer ID</label><input id="f-officer" placeholder="Officer UID"></div>
+        <div class="filter-actions"><button type="submit" class="btn btn--primary btn--sm">Search</button><button type="button" class="btn btn--ghost btn--sm" id="clear-filters">Clear</button></div>
+      </form>
+    </section>
+
+    <section class="card card--pad" style="margin-top:1rem">
+      <div class="section-heading">
+        <h2 id="customer-count">Customers</h2>
+        <div class="pager"><button type="button" class="btn btn--sm btn--ghost" id="prev-page" disabled>Previous</button><button type="button" class="btn btn--sm btn--ghost" id="next-page" disabled>Next</button></div>
+      </div>
+      <div id="customer-list"></div>
+    </section>
+  </main>
+
+  <script defer src="./js/vendor/firebase-app-compat.js"></script>
+  <script defer src="./js/vendor/firebase-auth-compat.js"></script>
+  <script defer src="./js/vendor/firebase-firestore-compat.js"></script>
+  <script defer src="./js/vendor/firebase-storage-compat.js"></script>
+  <script defer src="./js/vendor/firebase-functions-compat.js"></script>
+  <script defer src="./js/vendor/lucide.min.js"></script>
+  <script defer src="./js/firebase-config.js"></script>
+  <script defer src="./js/firebase-init.js"></script>
+  <script defer src="./js/utils.js"></script>
+  <script defer src="./js/permissions.js"></script>
+  <script defer src="./js/api.js"></script>
+  <script defer src="./js/branding.js"></script>
+  <script defer src="./js/auth.js"></script>
+  <script defer src="./js/notifications.js"></script>
+  <script defer src="./js/validation.js"></script>
+  <script defer src="./js/uploads.js"></script>
+  <script defer src="./js/documents.js"></script>
+  <script defer src="./js/customers.js"></script>
+  <script defer src="./js/app.js"></script>
+  <script>
+    window.addEventListener("DOMContentLoaded", () => window.OcsonApp.boot(() => window.OcsonCustomers.init()));
+  </script>
+</body>
+</html>
