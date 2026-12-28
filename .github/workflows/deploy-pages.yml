@@ -1,0 +1,76 @@
+# Ocson — GitHub Pages static frontend deployment workflow (scaffolding).
+#
+# Deploys ONLY the public static application shell (HTML/CSS/JS/PWA assets).
+# Cloud Functions, Firestore rules, indexes and Storage rules are deployed
+# separately with the Firebase CLI by an authorised administrator.
+#
+# Before enabling:
+#   1. Fill in the PUBLIC Firebase Web App config in js/firebase-config.js
+#      (public identifiers/API key only — never private secrets).
+#   2. Set GitHub Pages source to "GitHub Actions" in repository settings.
+#   3. Push to the branch configured below (default: main).
+
+name: Deploy Ocson to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "ocson-pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify public config and local assets
+        run: |
+          node -e '
+            const fs = require("fs");
+            const cfg = fs.readFileSync("js/firebase-config.js", "utf8");
+            if (!/apiKey:\s*"[^"]+"/.test(cfg) || !/projectId:\s*"[^"]+"/.test(cfg)) {
+              console.error("js/firebase-config.js still contains placeholders. Add the public Firebase Web App config before deploying.");
+              process.exit(1);
+            }
+          '
+          python scripts/verify_links.py
+          python scripts/verify_rules.py
+
+      - name: Stage public static shell
+        run: |
+          mkdir -p .pages-stage
+          cp *.html *.json *.js .pages-stage/
+          cp -R assets css js .pages-stage/
+          rm -f .pages-stage/firebase.json .pages-stage/firestore.indexes.json
+          test -f .pages-stage/index.html
+          test -f .pages-stage/manifest.json
+          test -f .pages-stage/service-worker.js
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload staged site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: .pages-stage
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
